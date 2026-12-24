@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HUSH | 같은 목적지, 각자에게 맞는 길</title>
+<meta name="description" content="소음과 혼잡을 피해 걷는 보행 내비게이션, HUSH.">
+<meta name="theme-color" content="#f7f9fd">
+<meta property="og:title" content="HUSH">
+<meta property="og:description" content="같은 목적지, 각자에게 맞는 길. 소음과 혼잡을 피해 걷는 보행 내비게이션">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23bfd0e8'/%3E%3Cpath d='M1 18c8-10 14-8 18-3s8 5 12 3' fill='none' stroke='%233f62a3' stroke-width='3'/%3E%3Cellipse cx='12' cy='8' rx='7' ry='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#2b323d;--mut:#566176;--line:#d6deeb;--wave:#6f8bb8;--mist:#e3e9f3;--deep:#3f62a3;--gr:#343b46;
+ --glass:linear-gradient(180deg,#fff,#e9eff8);--lift:0 10px 22px rgba(74,98,143,.16),inset 0 -6px 12px rgba(143,169,207,.18)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#e9eef6;word-break:keep-all;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit}
+input{-webkit-user-select:text;user-select:text}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
+h1,h2,p{margin:0;font-weight:500}
+svg{display:block;flex:none}
+
+/* 무대 */
+.stage{min-height:100dvh}
+.about,.flow{display:none}
+.phone{position:relative;height:100dvh;overflow:hidden;background:linear-gradient(180deg,#fcfdff,#f1f5fb 55%,#e5ecf6)}
+@media (min-width:700px){
+ .stage{display:flex;align-items:center;justify-content:center;gap:9vw;height:100dvh;overflow:hidden;position:relative;background:linear-gradient(160deg,#fbfcfe,#e6edf7 60%,#d5e0ef)}
+ .slot{position:relative;width:calc(390px*var(--k,1));height:calc(844px*var(--k,1));flex:none}
+ .phone{width:390px;height:844px;border-radius:48px;transform:scale(var(--k,1));transform-origin:0 0;box-shadow:0 0 0 1px #fff,0 40px 90px rgba(60,84,130,.28)}
+}
+@media (min-width:900px){
+ .flow{display:block;position:absolute;inset:0;width:100%;height:100%}
+ .about{display:block;position:relative;width:440px}
+ .about .mark{font-size:20px;letter-spacing:9px;font-weight:400}
+ .about h1{white-space:nowrap;font-size:60px;line-height:1.2;letter-spacing:-2.5px;font-weight:500;margin-top:28px}
+ .about h1+p{font-size:19px;line-height:1.65;color:var(--mut);margin-top:24px;font-weight:400}
+ .jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:40px}
+ .jump button{font-size:15px;font-weight:500;height:46px;padding:0 14px;border-radius:23px;background:var(--glass);border:1px solid #fff;box-shadow:var(--lift);transition:transform .15s}
+ .jump button:hover{transform:translateY(-2px)}
+ .jump [aria-current]{background:linear-gradient(180deg,#535d6c,var(--gr) 55%,#262c35);color:#fff}
+}
+
+/* 화면 */
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;outline:0}
+.view::-webkit-scrollbar{display:none}
+.scr{min-height:100%;padding:24px 24px 14px;display:flex;flex-direction:column;gap:var(--g,16px)}
+.sp{flex:1}
+.top{display:flex;align-items:center;justify-content:space-between;height:48px;flex:none;font-size:15px;font-weight:500}
+.top i{width:48px}
+.logo{font-size:18px;letter-spacing:7px;font-weight:400}
+.row{display:flex;gap:12px;align-items:center}
+.cen{display:flex;justify-content:center}
+.tc{text-align:center}
+.h{line-height:1.25;letter-spacing:-.6px;font-size:26px}
+.sub{font-size:14px;line-height:1.5;color:var(--mut)}
+.orb{max-width:calc(100vw - 4px);height:auto}
+.link{text-align:center;color:var(--mut);font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:3px;flex:none}
+.note{color:var(--mut);font-size:13px;min-height:44px;text-align:center;flex:none}
+.glass{background:var(--glass);border:1px solid #fff;box-shadow:var(--lift)}
+.on{background:linear-gradient(180deg,#dfe9f7,#c4d5ec);border:1px solid #fff;box-shadow:0 10px 22px rgba(74,98,143,.2),inset 0 -8px 14px rgba(90,125,180,.22)}
+.rnd{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .15s}
+.rnd:active,.cta:active,.card:active{transform:scale(.97)}
+.dark{background:radial-gradient(circle at 38% 28%,#6d7888,var(--gr) 58%,#20252d);box-shadow:0 14px 26px rgba(40,52,76,.32),inset 0 1px 1px rgba(255,255,255,.5);color:#fff}
+.cta{flex:1;height:56px;border-radius:28px;text-align:center;font-size:16px;font-weight:500;transition:transform .15s}
+.cta.dark{background:linear-gradient(180deg,#535d6c,var(--gr) 55%,#262c35)}
+.cta:disabled{opacity:.45;cursor:default}
+.card{flex:1;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:15px;font-weight:500;transition:transform .15s}
+.card small,.item small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:2px}
+.on small{color:#43506a}
+.item{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;font-size:15px;font-weight:500;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item>span{flex:1}
+.find{display:flex;align-items:center;gap:12px;border-radius:29px;height:58px;padding:0 20px;background:#fff;box-shadow:inset 0 3px 8px rgba(74,98,143,.18),0 1px 0 #fff;flex:none}
+.find:focus-within{outline:2px solid var(--deep);outline-offset:2px}
+.find input{border:0;background:none;font-size:16px;flex:1;min-width:0;outline:0}
+.find input::placeholder{color:var(--mut)}
+.seg{display:flex;padding:4px;border-radius:26px;background:var(--mist);box-shadow:inset 0 2px 5px rgba(74,98,143,.14)}
+.seg button{flex:1;height:44px;border-radius:22px;text-align:center;font-size:14px;font-weight:500;color:var(--mut)}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 4px 10px rgba(74,98,143,.18)}
+.route{flex:1;border-radius:22px;padding:14px 16px;font-size:13px;color:#43506a}
+.route b{display:block;font-size:32px;font-weight:400;letter-spacing:-1px;margin-top:4px;color:var(--ink)}
+.route b small{font-size:16px;letter-spacing:0}
+.route i{display:inline-block;width:18px;margin-right:8px;vertical-align:middle;border-top:3px dashed #5b6f92}
+.route[aria-pressed=true] i{border-top:3px solid var(--deep)}
+.route:disabled{opacity:.55;cursor:default}
+.bar{padding:12px 0;border-bottom:1px solid var(--line)}
+.bar:last-child{border:0}
+.bar div{display:flex;align-items:center;gap:12px;font-size:15px}
+.bar div>span:nth-child(2){flex:1;font-weight:500}
+.bar div+div{margin:8px 0 0 32px;font-size:13px;color:var(--mut)}
+.bar u{flex:1;height:8px;border-radius:4px;background:var(--mist);box-shadow:inset 0 1px 3px rgba(74,98,143,.25);overflow:hidden}
+.bar u::before{content:"";display:block;height:100%;border-radius:4px;width:var(--v);background:var(--c)}
+.mood{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;font-weight:500;border-radius:24px;padding:6px 0 12px;border:1px solid transparent}
+.mood .orb{max-width:100%}
+.tip{width:100%;display:flex;align-items:center;gap:12px;border-radius:24px;padding:0 18px;height:52px;font-size:15px;font-weight:500;animation:rise .4s}
+.tip span{flex:1}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+/* 팝업 */
+.scrim{position:absolute;inset:0;background:rgba(52,64,88,.34);width:100%;cursor:default}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;max-height:calc(100% - 20px);overflow-y:auto;border-radius:36px;padding:14px 22px 22px;background:linear-gradient(180deg,#fff,#edf2f9);border:1px solid #fff;box-shadow:0 -14px 44px rgba(40,56,90,.3);display:flex;flex-direction:column;gap:16px;outline:0;animation:up .28s cubic-bezier(.2,.8,.3,1)}
+.sheet::before{content:"";width:40px;height:4px;border-radius:2px;background:#b9c5d8;align-self:center;flex:none}
+@keyframes up{from{transform:translateY(60px);opacity:0}}
+.sw{width:56px;height:32px;border-radius:16px;padding:3px;background:#cfd8e6;box-shadow:inset 0 2px 5px rgba(40,60,100,.3);flex:none!important;transition:background .2s}
+.sw::before{content:"";display:block;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,#dbe5f3 60%,#a9bddb);transition:transform .2s}
+[aria-checked=true] .sw{background:var(--wave)}
+[aria-checked=true] .sw::before{transform:translateX(24px)}
+
+/* 지도 */
+.map{position:relative;height:100%;min-height:560px;overflow:hidden;background:#d9e3f0;touch-action:none;cursor:grab}
+.map .flat{position:absolute;inset:0;width:100%;height:100%}
+.map .lens{position:absolute;left:0;right:0;top:calc(50% - 147px);pointer-events:none}
+.map .bar1{position:absolute;left:24px;right:24px;top:24px;display:flex;gap:12px;align-items:center}
+.map .bar1 p{flex:1;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.map .aim{position:absolute;right:24px;bottom:196px}
+.map .place{position:absolute;left:12px;right:12px;bottom:12px;border-radius:32px;padding:22px 20px 20px;background:rgba(247,249,253,.96);border:1px solid #fff;box-shadow:0 -10px 34px rgba(74,98,143,.2);display:flex;flex-direction:column;gap:16px;cursor:default}
+.dial{touch-action:none;cursor:grab;border-radius:50%}
+.main-orb{view-transition-name:orb}
+::view-transition-group(orb){animation-duration:.45s;animation-timing-function:cubic-bezier(.3,.8,.3,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+@media (prefers-reduced-motion:reduce){*,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stage">
+ <svg class="flow" id="flow" aria-hidden="true" viewBox="-800 -450 1600 900" preserveAspectRatio="xMidYMid slice"></svg>
+ <aside class="about">
+  <p class="mark">HUSH</p>
+  <h1>같은 목적지,<br>각자에게 맞는 길</h1>
+  <p>소음과 혼잡을 피해 걷는<br>보행 내비게이션</p>
+  <nav class="jump" id="jump" aria-label="주요 화면"></nav>
+ </aside>
+ <div class="slot"><main class="phone" id="phone"></main></div>
+</div>
+<noscript>화면을 보려면 자바스크립트를 켜 주세요.</noscript>
+
+<script>
+'use strict';
+/* ───────── 장소와 길 ───────── */
+const PLACES = [
+  {name:'연세대학교 정문', addr:'서울 서대문구 연세로 50', fast:[8,644], alt:[9,728], at:[.2,-.95]},
+  {name:'세브란스병원 정문', addr:'서울 서대문구 연세로 50-1', fast:[11,850], alt:[13,990], at:[1.0,-1.05]},
+  {name:'신촌역 경의중앙선', addr:'서울 서대문구 신촌역로 30', fast:[10,760], alt:[12,910], at:[1.55,-.5]},
+  {name:'이화여자대학교 정문', addr:'서울 서대문구 이화여대길 52', fast:[16,1200], alt:[20,1480], at:[2.15,.42]},
+];
+const STARTS = [
+  {name:'신촌역 2호선', addr:'서울 마포구 신촌로 지하 90', at:[.12,.95]},
+  {name:'신촌역 3번 출구', addr:'신촌역 2호선에서 도보 1분', at:[.55,.42]},
+  {name:'신촌역 4번 출구', addr:'신촌역 2호선에서 도보 1분', at:[-.43,.42]},
+];
+const DETAIL = {
+  fast:[['noise','소음','51~58dB',62,'보통'],['sun','조도','10~16lux',24,'어두움'],['crowd','혼잡도','여유',28,'낮음']],
+  alt:[['noise','소음','48~54dB',40,'조용함'],['sun','조도','8~14lux',20,'어두움'],['crowd','혼잡도','여유',18,'낮음']],
+};
+const HOURS = {
+  '지금':['큰길 주변 소음 높음',[[.13,.42,.34,.5],[.16,-.98,.42,.42],[-.8,.4,.22,.3],[.75,-.1,.2,.25]]],
+  '아침':['역 앞 소음 집중',[[.13,.85,.5,.6],[.13,.1,.26,.35],[.75,.42,.2,.25]]],
+  '점심':['골목까지 소음 확산',[[-.43,.0,.32,.4],[.55,-.05,.34,.42],[.13,.45,.3,.4],[-.8,-.5,.24,.3]]],
+  '저녁':['전 구간 소음 높음',[[.13,.42,.44,.6],[.16,-.6,.4,.5],[-.5,-.05,.32,.45],[.75,.4,.32,.42],[-.8,.5,.24,.35]]],
+};
+const PREFS = [['noise','소음','차 소리, 사람 소리'],['crowd','혼잡','사람이 몰리는 곳'],['sun','조도','눈부심, 어두움'],['cone','도로 공사','공사 구간']];
+
+const S = {start:STARTS[0], dest:PLACES[0], route:'fast', prefs:new Set(['noise','crowd']), stairs:true, slope:false,
+  extra:5, hour:'지금', tab:'fast', mood:null, walk:null, pick:'start', pan:null, q:'',
+  calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
+
+/* ───────── 유리구슬 ───────── */
+const n1 = v => Math.round(v*10)/10;
+const bulge = (x,y,R) => { const k=1.02*R/Math.sqrt(1+.8*(x*x+y*y)); return [x*k,y*k]; };   // 가장자리로 갈수록 휘게
+const poly = (pts,R,n=7) => { const o=[]; pts.forEach((a,i)=>{ const b=pts[i+1]; if(!b) return o.push(bulge(a[0],a[1],R));
+  for(let j=0;j<n;j++) o.push(bulge(a[0]+(b[0]-a[0])*j/n,a[1]+(b[1]-a[1])*j/n,R)); });
+  return 'M'+o.map(p=>n1(p[0])+' '+n1(p[1])).join('L'); };
+const smooth = p => { let s=`M${n1(p[0][0])} ${n1(p[0][1])}`; for(let i=1;i<p.length-1;i++)
+  s+=`Q${n1(p[i][0])} ${n1(p[i][1])} ${n1((p[i][0]+p[i+1][0])/2)} ${n1((p[i][1]+p[i+1][1])/2)}`;
+  const e=p[p.length-1]; return s+`L${n1(e[0])} ${n1(e[1])}`; };
+const V=[[-2.6,.05],[-1.9,.1],[-1.2,-.08],[-.8,.06],[-.43,.03],[.13,.05],[.55,-.1],[1,.05],[1.6,-.1],[2.15,.06],[2.8,-.05]];
+const H=[[-2.8,.05],[-2.2,-.08],[-1.6,.12],[-1.05,-.1],[-.5,.02],[-.02,.12],[.42,-.06],[.95,.1],[1.5,-.05],[2.1,.08],[2.7,-.06]];
+const vline = ([x,d]) => [[x+d,-4.5],[x+d,-2.4],[x-d,0],[x+d*.4,2.4],[x+d*.4,4.5]];
+const hline = ([y,d]) => [[-4.5,y+d],[-2.4,y+d],[0,y-d*.3],[2.4,y-d],[4.5,y-d]];
+const LINES=[...V.map((v,i)=>[vline(v),i===5?9:4]),...H.map((h,i)=>[hline(h),i===3||i===7?8:4])];
+const same = p => p;
+const streets = (R,w=1,T=same) => `<circle r="${R}" fill="#c9d8ec" opacity=".75"/><g fill="none" stroke="#fff" opacity=".95">${
+  LINES.map(([p,s])=>`<path d="${poly(p.map(T),R,12)}" stroke-width="${n1(w*s)}"/>`).join('')}</g>`;
+const wave = (R,amp=1,ph=0,n=20) => {
+  const F=x=>-.12-.5*amp*Math.exp(-(((x-.05+ph)/.42)**2))+.22*amp*Math.sin(2.2*x+.5), G=x=>.2*amp+.3*amp*Math.sin(2.5*x-1.1+ph);
+  const xs=[...Array(15)].map((_,i)=>-1.1+i*2.2/14), at=f=>xs.map(x=>[x*R,f(x)*R]);
+  let s=`<path d="${smooth(at(F))}L${smooth(at(G).reverse()).slice(1)}Z" fill="#5f7fb4" opacity=".22"/>`;
+  for(let i=0;i<n;i++){ const t=i/(n-1); s+=`<path d="${smooth(at(x=>F(x)*(1-t)+G(x)*t))}" fill="none" stroke="#5f7fb4" stroke-width=".9" opacity="${n1(.35+.4*Math.abs(Math.sin(t*3)))}"/>`; }
+  return s; };
+const ticks = (R,lit,n=72) => [...Array(n)].map((_,i)=>{ const a=(-90+i*360/n)*Math.PI/180,l=i%6?7:12,c=Math.cos(a),s=Math.sin(a),on=i<lit;
+  return `<path d="M${n1(c*(R+13))} ${n1(s*(R+13))}L${n1(c*(R+13+l))} ${n1(s*(R+13+l))}" stroke="${on?'#3f5f97':'#a9b6cb'}" stroke-width="${on?2.2:1}"/>`; }).join('');
+const waveG = (R,amp,n,y=0) => `<g transform="translate(0 ${y})" data-wave="${R},${amp},${n}">${wave(R,amp,0,n)}</g>`;
+let uid=0;
+function orb(d,inner,{tick=false,lit=0,n=72,label='',main=false}={}){
+  const u='g'+(++uid),R=d/2,m=tick?30:10,W=d+2*m,h=W+d*.16,a=R*.9,pt=t=>`${n1(a*Math.cos(t))} ${n1(a*Math.sin(t))}`;
+  return `<svg class="orb${main?' main-orb':''}" ${label?`role="img" aria-label="${label}"`:'aria-hidden="true"'} width="${n1(W)}" height="${n1(h)}" viewBox="${n1(-W/2)} ${n1(-W/2)} ${n1(W)} ${n1(h)}"><defs>
+<radialGradient id="${u}b" cx=".42" cy=".3" r=".78"><stop stop-color="#fff"/><stop offset=".45" stop-color="#e9f0f9"/><stop offset=".8" stop-color="#bfd0e8"/><stop offset="1" stop-color="#8fa9cf"/></radialGradient>
+<radialGradient id="${u}r"><stop offset=".72" stop-color="#5c7db3" stop-opacity="0"/><stop offset=".9" stop-color="#5c7db3" stop-opacity=".28"/><stop offset=".975" stop-color="#3d5c92" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></radialGradient>
+<radialGradient id="${u}c"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="${u}h" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="${u}s"><stop stop-color="#5a739f" stop-opacity=".5"/><stop offset="1" stop-color="#5a739f" stop-opacity="0"/></radialGradient>
+<clipPath id="${u}k"><circle r="${R}"/></clipPath></defs>
+${tick?`<g data-ticks="${R},${n}">${ticks(R,lit,n)}</g>`:''}
+<ellipse cx="${n1(R*.06)}" cy="${n1(R*1.06)}" rx="${n1(R*.82)}" ry="${n1(R*.17)}" fill="url(#${u}s)"/><ellipse cx="${n1(R*.08)}" cy="${n1(R*1.07)}" rx="${n1(R*.36)}" ry="${n1(R*.06)}" fill="url(#${u}c)"/>
+<circle r="${R}" fill="url(#${u}b)"/><g clip-path="url(#${u}k)"><g data-in>${inner}</g>
+<circle r="${R}" fill="url(#${u}r)"/><ellipse cx="${n1(R*.22)}" cy="${n1(R*.74)}" rx="${n1(R*.62)}" ry="${n1(R*.3)}" fill="url(#${u}c)" opacity=".4"/>
+<ellipse cx="${n1(-R*.16)}" cy="${n1(-R*.64)}" rx="${n1(R*.58)}" ry="${n1(R*.27)}" transform="rotate(-14)" fill="url(#${u}h)"/>
+<path d="M${pt(.35)}A${a} ${a} 0 0 1 ${pt(1.15)}" fill="none" stroke="#fff" stroke-width="${n1(Math.max(1.5,R*.03))}" stroke-linecap="round" opacity=".9"/><circle cx="${n1(-R*.52)}" cy="${n1(-R*.56)}" r="${n1(R*.045)}" fill="#fff"/></g>
+<circle r="${R-.7}" fill="none" stroke="#fff" stroke-width="1.4" opacity=".9"/><circle r="${R+.4}" fill="none" stroke="#7f98c0" stroke-width=".8" opacity=".8"/></svg>`;
+}
+/* 구슬 속 지도 */
+const FAST=[[.12,1],[.1,.45],[.16,0],[.12,-.5],[.2,-.95]];
+const ALT=[[.12,1],[-.42,.92],[-.46,.4],[-.4,-.05],[-.45,-.5],[.12,-.5],[.2,-.95]];
+const TURNOFF=[[.12,1],[.1,.45],[.16,0],[-.42,-.02],[-.45,-.5],[.12,-.5],[.2,-.95]];   // 걷다가 조용한 길로 바꿀 때
+const line = (p,R,c,w,x='') => `<path d="${poly(p,R)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+const dot = (p,R,c,r=6) => { const [x,y]=bulge(p[0],p[1],R); return `<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2.5"/>`; };
+const routeMap = (d,a,b) => { const R=d/2; return streets(R,d/300)+(b?line(b,R,'#5b6f92',3,'stroke-dasharray="3 6"'):'')+line(a,R,'#fff',9)+line(a,R,'#3f62a3',5)+dot(a[0],R,'#3f62a3')+dot(a[a.length-1],R,'#343b46'); };
+const heat = d => { const R=d/2; return streets(R,d/300)+HOURS[S.hour][1].map(([x,y,r,o])=>{ const [a,b]=bulge(x,y,R); return [1,.68,.38].map(k=>`<circle cx="${n1(a)}" cy="${n1(b)}" r="${n1(r*R*k)}" fill="#35558f" opacity="${o*.55}"/>`).join(''); }).join('')+dot([.12,.98],R,'#3f62a3',5); };
+const timeIn = () => `<g transform="translate(0 104)" data-wave="145,${.25+S.extra/50},20">${wave(145,.25+S.extra/50)}</g><text y="6" text-anchor="middle" font-size="84" font-weight="300" fill="#2b323d" letter-spacing="-3">+${S.extra}</text><text y="36" text-anchor="middle" font-size="17" fill="#43506a">분</text>`;
+
+/* ───────── 걷기 ───────── */
+const seglen=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+const total=p=>p.slice(1).reduce((s,b,i)=>s+seglen(p[i],b),0);
+function along(p,u){ for(let i=0;i<p.length-1;i++){ const l=seglen(p[i],p[i+1]); if(u<=l||i===p.length-2){ const t=Math.min(1,u/l); return {at:[p[i][0]+(p[i+1][0]-p[i][0])*t,p[i][1]+(p[i+1][1]-p[i][1])*t],i}; } u-=l; } }
+function startWalk(){ const [min,M]=S.dest[S.route]; S.walk={path:S.route==='fast'?FAST:ALT,M,min,m:0,m0:0,u0:0,asked:S.route!=='fast'}; }
+const unit = w => w.u0+(w.m-w.m0)*(total(w.path)-w.u0)/(w.M-w.m0);
+function turns(w){   // 앞으로 남은 방향 전환과 거리
+  const p=w.path,k=(w.M-w.m0)/(total(p)-w.u0),out=[]; let u=0;
+  for(let i=1;i<p.length;i++){ u+=seglen(p[i-1],p[i]); const m=w.m0+(u-w.u0)*k-w.m; if(m<=0) continue;
+    if(i===p.length-1){ out.push({t:'도착',m}); break; }
+    const a=[p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]],b=[p[i+1][0]-p[i][0],p[i+1][1]-p[i][1]],ang=Math.atan2(a[0]*b[1]-a[1]*b[0],a[0]*b[0]+a[1]*b[1]);
+    if(Math.abs(ang)>.7) out.push({t:ang>0?'우회전':'좌회전',m}); }
+  return out; }
+const r10=m=>Math.max(10,Math.round(m/10)*10);
+const guide=t=>t.t==='도착'?`${r10(t.m)}m 직진`:`${r10(t.m)}m 앞 ${t.t}`;
+const turnIcon=t=>({'도착':'up','우회전':'turn','좌회전':'turnl'})[t.t];
+function walkIn(){ const w=S.walk,R=150,{at:pos,i}=along(w.path,unit(w)),z=1.35,T=q=>[(q[0]-pos[0])*z,(q[1]-pos[1])*z+.45],[x,y]=bulge(0,.45,R);
+  const done=[...w.path.slice(0,i+1),pos].map(T),left=[pos,...w.path.slice(i+1)].map(T);
+  return streets(R,1.35,T)+line(done,R,'#8fa6cb',6)+line(left,R,'#fff',12)+line(left,R,'#3f62a3',8)+dot(T(w.path[w.path.length-1]),R,'#343b46',8)+
+    `<circle cx="${n1(x)}" cy="${n1(y)}" r="20" fill="#3f62a3" opacity=".2"/><path d="M${n1(x)} ${n1(y-13)}l10 22-10-6-10 6z" fill="#343b46" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`; }
+const canDetour=()=>{ const w=S.walk; return w&&!w.asked&&w.path===FAST&&w.m/w.M>.15&&w.m/w.M<.48; };
+
+/* ───────── 부품 ───────── */
+const IC={back:'M15 5l-7 7 7 7',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16.500 16.500L21 21',noise:'M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4',crowd:'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 20c0-4 3-6 6-6s6 2 6 6M17 6a3 3 0 0 1 0 5M18 14c2 .6 3 2.600 3 5',sun:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5',cone:'M9 4h6l4 16H5zM7.500 11h9M6.500 15.500h11',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',stop:'M7 7h10v10H7z',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',right:'M9 5l7 7-7 7',turn:'M6 20v-8a4 4 0 0 1 4-4h9M15 4l4 4-4 4',turnl:'M18 20v-8a4 4 0 0 0-4-4H5M9 4L5 8l4 4',up:'M12 20V5M6 11l6-6 6 6',clock:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',pin:'M12 21s7-6.500 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12zM12 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',minus:'M5 12h14',plus:'M5 12h14M12 5v14',stairs:'M4 20h4v-4h4v-4h4V8h4V4',slope:'M3 19h18L21 7z',aim:'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM12 2v5M12 17v5M2 12h5M17 12h5'};
+const ic=(n,s=22,c='currentColor',w=1.6)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"><path d="${IC[n]}"/></svg>`;
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const rnd=(i,act,lab,{s=48,cls='glass',z=22}={})=>`<button class="rnd ${cls}" style="width:${s}px;height:${s}px" ${act} aria-label="${lab}">${ic(i,z)}</button>`;
+const go=(n)=>`data-go="${n}"`, act=(n,v='')=>`data-act="${n}" data-v="${v}"`;
+const top_=(t,right='')=>`<div class="top">${rnd('back',act('back'),'뒤로')}<span>${t}</span>${right||'<i></i>'}</div>`;
+const cta=(t,a,dark=true,x='')=>`<button class="cta ${dark?'dark':'glass'}" ${a} ${x}>${t}</button>`;
+const head=(t,s=26,c='')=>`<h1 class="h ${c}" style="font-size:${s}px">${t}</h1>`;
+const sub=(t,c='')=>`<p class="sub ${c}">${t}</p>`;
+const item=(i,t,s,a,arrow=true)=>`<${a?'button':'div'} class="item" ${a||''}>${ic(i,20,'#6f8bb8')}<span>${t}<small>${s}</small></span>${arrow?ic('right',16,'#566176'):''}</${a?'button':'div'}>`;
+const toggle=(i,t,s,k)=>`<button class="item" style="min-height:68px" role="switch" aria-checked="${S[k]}" ${act('toggle',k)}>${ic(i,22,'#6f8bb8')}<span>${t}<small>${s}</small></span><span class="sw"></span></button>`;
+const about=`<button class="note" ${go('about')}>서비스 안내</button>`;
+const scr=(g,...x)=>`<div class="scr" style="--g:${g}px">${x.join('')}</div>`, SP='<div class="sp"></div>';
+const over=()=>S.dest.alt[0]-S.dest.fast[0]>S.extra;
+const prefText=()=>PREFS.filter(p=>S.prefs.has(p[0])).map(p=>p[1]).join(' · ')||'선택 안 함';
+
+/* ───────── 화면 12개 ───────── */
+const VIEW={
+ home:()=>scr(16,`<div class="top"><span class="logo">HUSH</span>${rnd('noise',go('noise'),'주변 소음')}</div>`,
+  `<div class="cen"><button ${act('map','start')} aria-label="지도에서 출발지 고르기">${orb(270,waveG(135,1,20),{tick:true,main:true})}</button></div>`,
+  `<div class="row" style="justify-content:space-between;margin-top:-14px"><div>${head(S.start.name)}${sub('현재 위치')}</div><button class="link" ${act('map','start')}>바꾸기</button></div>`,
+  `<button class="glass row" style="height:60px;border-radius:30px;padding:0 8px 0 22px;justify-content:space-between;font-size:17px;color:var(--mut);flex:none" ${go('search')}>목적지 검색<span class="rnd dark" style="width:44px;height:44px">${ic('search',20)}</span></button>`,
+  `<div class="row" style="align-items:stretch"><button class="card glass" ${go('prefs')}>${ic('noise')}<span>감각 선호<small>${prefText()}</small></span></button><button class="card glass" ${go('noise')}>${ic('map')}<span>주변 소음<small>시간대별 보기</small></span></button></div>`,SP,about),
+ search:()=>scr(18,top_('목적지'),
+  `<div class="row">${orb(76,waveG(38,1,9),{main:true})}<div>${head(S.start.name)}${sub('출발')}</div></div>`,
+  `<label class="find">${ic('search',20,'#6f8bb8')}<input id="q" type="text" aria-label="목적지 검색" placeholder="장소 이름" autocomplete="off" value="${esc(S.q)}"></label>`,
+  `<div id="found" aria-live="polite">${found()}</div>`,SP,
+  `<div class="row">${cta('지도에서 고르기',act('map','dest'),false)}</div>`),
+ routes:()=>{ const f=S.dest.fast,a=S.dest.alt; if(over()) S.route='fast';
+  const card=(k,t,[m,d],dis)=>`<button class="route ${S.route===k?'on':'glass'}" aria-pressed="${S.route===k}" ${act('route',k)} ${dis?'disabled':''}><i></i>${t}<b>${m}<small>분</small></b>${d}m</button>`;
+  return scr(12,top_(S.dest.name,rnd('noise',go('prefs'),'감각 선호 수정')),
+  `<div class="cen"><button ${act('map','look')} aria-label="지도 크게 보기">${orb(290,S.route==='fast'?routeMap(290,FAST,ALT):routeMap(290,ALT,FAST),{tick:true,main:true})}</button></div>`,
+  `<div class="row">${card('fast','가장 빠른 길',f)}${card('alt','다른 길',a,over())}</div>`,
+  `<div class="row" style="justify-content:space-between">${sub(over()?`다른 길은 +${a[0]-f[0]}분, 허용 시간 초과`:S.route==='fast'?'큰길 직진, 최단 경로':`골목으로 우회, +${a[0]-f[0]}분`)}<button class="link" ${over()?go('time'):go('detail')}>${over()?'시간 늘리기':'자세히'}</button></div>`,
+  SP,`<div class="row">${cta('걷기 시작',act('walk'))}</div>`,about); },
+ walk:()=>{ const w=S.walk; return scr(14,top_(S.dest.name,rnd('noise',go('prefs'),'감각 선호 수정')),
+  `<div class="cen">${orb(300,walkIn(),{tick:true,lit:72*w.m/w.M,label:'걸은 만큼 눈금이 차오르는 유리구슬 지도',main:true})}</div>`,
+  `<div class="row sub" style="justify-content:space-between;margin-top:-20px"><span id="wm"></span><span id="wt"></span></div>`,
+  `<div class="row" style="gap:16px"><span id="wi"></span><div><h1 class="h" id="wg" style="font-size:25px"></h1><p class="sub" id="wr"></p></div></div>`,
+  `<div id="tip" style="min-height:52px" aria-live="polite"></div>`,SP,
+  `<div class="row" style="justify-content:space-around;align-items:flex-start;font-size:13px;color:var(--mut)">${[['list',go('turns'),'구간 안내',56],['stop',go('end'),'끝내기',80],['map',act('map','look'),'지도',56]].map(([i,a,t,s])=>`<div class="tc" style="width:80px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--mut)"><div style="height:80px;display:flex;align-items:center;color:var(--ink)">${rnd(i,a,t,{s,cls:s>60?'dark':'glass',z:s>60?28:22})}</div><span aria-hidden="true">${t}</span></div>`).join('')}</div>`,
+  `<button class="note" style="text-decoration:underline" ${act('arrive')}>도착 완료</button>`); },
+ arrive:()=>scr(12,top_(''),`<div class="cen">${orb(216,waveG(108,.35,20),{tick:true,lit:72,label:'물결이 잔잔해진 유리구슬',main:true})}</div>`,
+  `<div class="tc">${head('도착',34)}${sub(`${S.dest.name} · ${S.walk?S.walk.min:S.dest[S.route][0]}분 · ${S.walk?S.walk.M:S.dest[S.route][1]}m`)}</div>`,SP,
+  `<p class="tc" style="font-size:16px">이번 길의 피로도</p>`,
+  `<div class="row" style="gap:4px">${[['낮음',.3],['보통',.8],['높음',1.5]].map(([t,a])=>`<button class="mood ${S.mood===t?'on':''}" aria-pressed="${S.mood===t}" ${act('mood',t)}>${orb(84,waveG(42,a,9))}${t}</button>`).join('')}</div>`,SP,
+  `<div class="row">${cta('완료',act('home'),true,S.mood?'':'disabled')}</div>`,`<button class="link" ${act('home')}>건너뛰기</button>`),
+ noise:()=>scr(14,top_('주변 소음',rnd('map',act('map','look'),'지도 크게 보기')),
+  `<div class="cen">${orb(290,heat(290),{tick:true,label:'소음이 큰 곳이 진하게 비치는 유리구슬 지도',main:true})}</div>`,
+  `<div style="margin-top:-8px">${head(HOURS[S.hour][0])}${sub(S.start.name+' 주변')}</div>`,
+  `<div class="row sub" style="gap:10px;font-size:13px">조용함<div style="flex:1;height:12px;border-radius:6px;background:linear-gradient(90deg,#e3ebf7,#35558f);box-shadow:inset 0 1px 3px rgba(40,60,100,.3)"></div>시끄러움</div>`,SP,
+  sub('시간대'),`<div class="seg">${Object.keys(HOURS).map(h=>`<button aria-pressed="${S.hour===h}" ${act('hour',h)}>${h}</button>`).join('')}</div>`,
+  `<div class="row">${cta('여기서 출발하기',go('search'))}</div>`,about),
+ prefs:()=>scr(16,top_('감각 선호'),
+  `<div class="row" style="gap:8px">${orb(116,waveG(58,.4+S.prefs.size*.4,12),{main:true})}${head('피하고 싶은<br>자극',24)}</div>`,
+  ...[0,2].map(i=>`<div class="row" style="align-items:stretch">${PREFS.slice(i,i+2).map(([k,t,s])=>`<button class="card ${S.prefs.has(k)?'on':'glass'}" aria-pressed="${S.prefs.has(k)}" ${act('pref',k)}>${ic(k)}<span>${t}<small>${S.prefs.has(k)?'선택함':s}</small></span></button>`).join('')}</div>`),
+  `<div>${item('stairs','추가 감각 조건',[S.stairs&&'계단 제외',S.slope&&'급경사 제외'].filter(Boolean).join(', ')||'선택 안 함',go('more'))}${item('clock','추가 보행 시간',`최대 +${S.extra}분`,go('time'))}</div>`,SP,
+  `<div class="row">${cta('저장',act('back'))}</div>`),
+ detail:()=>{ const d=DETAIL[S.route]; return scr(14,top_('경로 상세',rnd('noise',go('prefs'),'감각 선호 수정')),
+  `<div class="row" style="gap:8px">${orb(116,routeMap(116,S.route==='fast'?FAST:ALT),{main:true})}<div>${head(`${S.dest[S.route][0]}분 · ${S.dest[S.route][1]}m`)}${sub(`${S.start.name}에서<br>${S.dest.name}까지`)}</div></div>`,
+  `<div class="seg">${[['fast','가장 빠른 길'],['alt','다른 길']].map(([k,t])=>`<button aria-pressed="${S.route===k}" ${act('route',k)} ${k==='alt'&&over()?'disabled style="opacity:.5"':''}>${t}</button>`).join('')}</div>`,
+  `<div>${d.map(([i,t,v,c,l])=>`<div class="bar"><div>${ic(i,20,'#6f8bb8')}<span>${t}</span><span>${v}</span></div><div><u style="--v:${c}%;--c:linear-gradient(90deg,#a9bddb,#3f62a3)"></u><span style="width:62px;text-align:right;font-weight:400;flex:none">${l}</span></div></div>`).join('')}</div>`,
+  `<p style="border-radius:20px;padding:14px 16px;background:var(--mist);font-size:14px;line-height:1.55;font-weight:400;color:#43506a">${S.route==='fast'?'큰길을 따라 직진하는 최단 경로':'큰길 소음을 피해 골목으로 우회하는 경로'}</p>`,SP,
+  `<div class="row">${cta('이 길로 걷기',act('walk'))}</div>`,about); },
+ detour:()=>{ const f=S.dest.fast[0],a=S.dest.alt[0]; return scr(16,top_(S.dest.name),
+  `<div class="cen">${orb(290,routeMap(290,TURNOFF,FAST),{tick:true,label:'조용한 길이 진하게 보이는 유리구슬 지도',main:true})}</div>`,
+  `<div class="tc" style="margin-top:-4px">${head(`${a-f}분 더, 조용하게`,30)}${sub('큰길 대신 골목으로 우회')}</div>`,
+  `<div class="row">${[['지금 길',f],['조용한 길',a]].map(([t,m])=>`<div class="glass tc" style="flex:1;border-radius:20px;padding:14px 8px;font-size:13px;color:var(--mut)">${t}<div style="font-size:22px;margin-top:2px;color:var(--ink)">${m}분</div></div>`).join('')}</div>`,SP,
+  `<div class="row">${cta('조용한 길로 변경',act('switch'))}</div>`,`<div class="row" style="margin-bottom:8px">${cta('지금 길 유지',act('keep'),false)}</div>`); },
+ time:()=>scr(18,top_('추가 보행 시간'),
+  `<div class="cen" style="margin-top:10px"><div class="dial" id="dial" role="slider" tabindex="0" aria-label="추가 보행 시간" aria-valuemin="3" aria-valuemax="60" aria-valuenow="${S.extra}" aria-valuetext="${S.extra}분">${orb(290,timeIn(),{tick:true,lit:S.extra,n:60,main:true})}</div></div>`,
+  `<div class="tc">${head('조용하다면, 이만큼 더')}${sub('구슬을 돌려 조절 · 3~60분')}</div>`,
+  `<div class="cen" style="gap:40px">${rnd('minus',act('extra',-1),'1분 줄이기',{s:60})}${rnd('plus',act('extra',1),'1분 늘리기',{s:60})}</div>`,SP,
+  `<div class="row" style="margin-bottom:12px">${cta('저장',act('back'))}</div>`),
+ ended:()=>scr(16,`<div class="top"><span class="logo">HUSH</span></div>`,SP,`<div class="cen">${orb(250,wave(125,.12,0,8),{label:'물결이 멈춘 유리구슬',main:true})}</div>`,
+  `<div class="tc" style="margin-top:14px">${head('안내 종료',30)}${sub(S.dest.name+' 방면')}</div>`,SP,SP,`<div class="row" style="margin-bottom:12px">${cta('홈으로',act('home'))}</div>`),
+ map:()=>{ const t={start:'출발지 고르기',dest:'목적지 고르기',look:'지도'}[S.pick];
+  return `<div class="map" id="map"><svg class="flat" aria-hidden="true" viewBox="-195 -422 390 844" preserveAspectRatio="xMidYMid slice"><g id="flat" fill="none" stroke="#fff"></g></svg>
+  <div class="lens cen">${orb(210,'',{tick:true,label:'지도 위의 유리구슬 돋보기',main:true})}</div>
+  <div class="bar1">${rnd('back',act('back'),'뒤로')}<p class="glass">${t}</p></div>
+  <div class="aim">${rnd('aim',act('aim'),'처음 위치로')}</div>
+  <div class="place"><div aria-live="polite"><h1 class="h" id="pn" style="font-size:24px"></h1><p class="sub" id="pa"></p></div><div class="row">${cta({start:'출발지로 정하기',dest:'목적지로 정하기',look:'돌아가기'}[S.pick],S.pick==='look'?act('back'):act('pick'))}</div></div></div>`; },
+};
+/* ───────── 팝업 4개: [뒤에 깔리는 화면, 이름, 내용] ───────── */
+const POP={
+ more:['prefs','추가 감각 조건',()=>head('추가 감각 조건',24)+`<div>${toggle('stairs','계단','계단 구간 제외','stairs')}${toggle('slope','가파른 경사','급경사 구간 제외','slope')}</div><div class="row">${cta('닫기',act('back'))}</div>`],
+ turns:['walk','다음 구간 안내',()=>head('다음 구간',24)+`<div>${turns(S.walk).map((t,i)=>item(t.t==='도착'?'pin':turnIcon(t),t.t==='도착'?S.dest.name:t.t,(t.t==='도착'?`${r10(t.m)}m 뒤 도착`:`${r10(t.m)}m 앞`)+(i?'':' · 지금 구간'),'',false)).join('')}</div><div class="row">${cta('닫기',act('back'))}</div>`],
+ end:['walk','중도 종료 확인',()=>`<div class="cen">${orb(120,waveG(60,.4,10))}</div><div class="tc">${head('안내를 종료할까요?')}${sub(`도착까지 ${r10(S.walk.M-S.walk.m)}m`)}</div><div class="row">${cta('계속 걷기',act('back'),false)}${cta('종료',act('end'))}</div>`],
+ about:['home','서비스 안내',()=>`<div class="row" style="gap:8px">${orb(84,waveG(42,1,9))}<div>${head('HUSH',24)}${sub('소음과 혼잡을 피해 걷는 보행 내비게이션')}</div></div>${sub('소음, 혼잡, 조도를 기준으로 경로를 비교하고 자극이 적은 길을 안내합니다.')}<div>${toggle('noise','동작 줄이기','물결 애니메이션 끄기','calm')}</div><div class="row">${cta('닫기',act('back'))}</div>`],
+};
+const NAMES={home:'홈',search:'목적지 검색',routes:'경로 비교',walk:'보행 안내',arrive:'도착',noise:'주변 소음',prefs:'감각 선호',detail:'경로 상세',detour:'조용한 길 제안',time:'추가 보행 시간',ended:'중도 종료',map:'지도',more:'추가 감각 조건',turns:'다음 구간',end:'종료 확인',about:'서비스 안내'};
+const PARENT={search:'home',routes:'search',walk:'routes',arrive:'home',noise:'home',prefs:'home',detail:'routes',detour:'walk',time:'prefs',ended:'home',map:'home',more:'prefs',turns:'walk',end:'walk',about:'home'};
+function found(){ const q=S.q.replace(/\s/g,''),r=PLACES.filter(p=>(p.name+p.addr).replace(/\s/g,'').includes(q));
+  return r.length?sub(q?'검색 결과':'가까운 장소')+r.map(p=>item('pin',p.name,p.addr,act('dest',PLACES.indexOf(p)))).join(''):`<p class="sub" style="padding:12px 0">검색 결과 없음</p>`; }
+
+/* ───────── 화면 이동 ───────── */
+const phone=document.getElementById('phone'), $=id=>document.getElementById(id);
+let cur='', base='home', idx=history.state?.i||0;
+function draw(name,focus=true){
+  if(!NAMES[name]) name='home';
+  const pop=POP[name]; if(!pop) base=name; else if(name!=='about'||!cur) base=pop[0];
+  if(['walk','detour'].includes(base)&&(!S.walk||S.walk.m>=S.walk.M)) startWalk();
+  const keep=cur===name?phone.querySelector('.view')?.scrollTop:0;
+  phone.innerHTML=`<div class="view" tabindex="-1" ${pop?'inert':''}>${VIEW[base]()}</div>`+(pop?`<button class="scrim" tabindex="-1" aria-label="닫기" ${act('back')}></button><div class="sheet" role="dialog" aria-modal="true" aria-label="${pop[1]}" tabindex="-1">${pop[2]()}</div>`:'');
+  if(cur===name){ phone.querySelector('.view').scrollTop=keep; const s=phone.querySelector('.sheet'); if(s) s.style.animation='none'; }
+  cur=name; if(base==='walk') paintWalk(); if(base==='map') paintMap();
+  if(focus) phone.querySelector(pop?'.sheet':'.view').focus({preventScroll:true});
+  document.title=`HUSH | ${NAMES[name]}`;
+  $('jump').querySelectorAll('button').forEach(b=>b.dataset.go===base?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+}
+function show(name){ if(document.startViewTransition&&!S.calm&&!POP[name]&&!POP[cur]&&cur) document.startViewTransition(()=>draw(name)); else draw(name); }
+function nav(name,replace){ if(replace) history.replaceState({i:idx},'','#'+name); else history.pushState({i:++idx},'','#'+name); show(name); }
+function back(){ if(idx>0) history.back(); else nav(PARENT[cur]||'home',true); }
+addEventListener('popstate',()=>{ idx=history.state?.i||0; show(location.hash.slice(1)||'home'); });
+/* 같은 화면을 다시 그리고 누른 버튼에 초점을 돌려줘요 */
+function redraw(el){ const sel=el&&`[data-act="${el.dataset.act}"][data-v="${el.dataset.v}"]`; draw(cur,false); if(sel) phone.querySelector(sel)?.focus({preventScroll:true}); }
+
+const ACT={
+  back, home(){ S.walk=null; S.mood=null; S.q=''; nav('home'); },
+  dest(v){ S.dest=PLACES[v]; S.route='fast'; nav('routes'); },
+  route(v,el){ S.route=v; redraw(el); }, hour(v,el){ S.hour=v; redraw(el); }, mood(v,el){ S.mood=v; redraw(el); },
+  pref(v,el){ S.prefs.has(v)?S.prefs.delete(v):S.prefs.add(v); redraw(el); }, toggle(v,el){ S[v]=!S[v]; redraw(el); },
+  extra(v){ setExtra(S.extra+ +v); },
+  walk(){ startWalk(); nav('walk'); }, arrive(){ S.walk.m=S.walk.M; S.mood=null; nav('arrive',true); }, end(){ S.walk=null; nav('ended',true); },
+  keep(){ S.walk.asked=true; back(); },
+  switch(){ const w=S.walk,u=unit(w); if(w.path===FAST&&u<total(FAST.slice(0,3))){ const [min,M]=S.dest.alt; Object.assign(w,{path:TURNOFF,M,min,m0:w.m,u0:u}); } w.asked=true; S.route='alt'; back(); },
+  map(v){ S.pick=v; S.pan=[...(v==='dest'?S.dest:S.start).at]; nav('map'); },
+  aim(){ S.pan=[...STARTS[0].at]; paintMap(); },
+  pick(){ const p=near(); if(S.pick==='dest'){ S.dest=p; S.route='fast'; nav('routes',true); } else { S.start=p; back(); } },
+};
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-go],[data-act]'); if(!b||b.disabled) return;
+  if(b.dataset.go){ if(b.dataset.go!==cur) nav(b.dataset.go); } else ACT[b.dataset.act](b.dataset.v,b); });
+document.addEventListener('input',e=>{ if(e.target.id==='q'){ S.q=e.target.value; $('found').innerHTML=found(); } });
+document.addEventListener('keydown',e=>{
+  const sheet=phone.querySelector('.sheet');
+  if(sheet&&e.key==='Escape') return back();
+  if(sheet&&e.key==='Tab'){ const f=[...sheet.querySelectorAll('button')],a=document.activeElement; if(e.shiftKey?(a===f[0]||a===sheet):a===f[f.length-1]){ e.preventDefault(); f[e.shiftKey?f.length-1:0].focus(); } }
+  if(e.target.id==='dial'){ const d={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1,PageUp:5,PageDown:-5,Home:-99,End:99}[e.key]; if(d){ e.preventDefault(); setExtra(S.extra+d); } }
+});
+
+/* 시간 다이얼 */
+function setExtra(v){ S.extra=Math.max(3,Math.min(60,Math.round(v))); const d=$('dial'); if(!d) return;
+  d.setAttribute('aria-valuenow',S.extra); d.setAttribute('aria-valuetext',S.extra+'분');
+  d.querySelector('[data-in]').innerHTML=timeIn(); d.querySelector('[data-ticks]').innerHTML=ticks(145,S.extra,60); }
+/* 지도 */
+function near(){ return (S.pick==='dest'?PLACES:STARTS).reduce((a,b)=>seglen(a.at,S.pan)<=seglen(b.at,S.pan)?a:b); }
+function paintMap(){ S.pan??=[...S.start.at]; const [x,y]=S.pan,k=150;
+  $('flat').innerHTML=LINES.map(([p,w])=>`<path d="M${p.map(q=>n1((q[0]-x)*k)+' '+n1((q[1]-y)*k)).join('L')}" stroke-width="${w*1.7}"/>`).join('')+
+    (S.pick==='dest'?PLACES:STARTS).map(p=>`<circle cx="${n1((p.at[0]-x)*k)}" cy="${n1((p.at[1]-y)*k)}" r="7" fill="#3f62a3" stroke-width="3"/>`).join('');
+  const T=q=>[(q[0]-x)*1.9,(q[1]-y)*1.9];
+  phone.querySelector('.lens [data-in]').innerHTML=streets(105,1.5,T)+(S.pick==='dest'?PLACES:STARTS).map(p=>dot(T(p.at),105,'#3f62a3',7)).join('')+
+    `<path d="M0 0s20-19 20-36a20 20 0 0 0-40 0c0 17 20 36 20 36z" fill="#343b46" stroke="#fff" stroke-width="2.5"/><circle cy="-36" r="7" fill="#fff"/>`;
+  const p=near(); if($('pn').textContent!==p.name){ $('pn').textContent=p.name; $('pa').textContent=p.addr; } }
+/* 끌기: 지도와 다이얼 */
+let drag=null;
+const angle=(e,b)=>Math.atan2(e.clientY-(b.top+b.width/2),e.clientX-(b.left+b.width/2));
+phone.addEventListener('pointerdown',e=>{ const m=e.target.closest('#map'),d=e.target.closest('#dial');
+  if(m&&!e.target.closest('button,.place')) drag={k:'map',x:e.clientX,y:e.clientY,pan:[...S.pan],s:phone.getBoundingClientRect().width/phone.offsetWidth*150};
+  else if(d){ const b=d.getBoundingClientRect(); drag={k:'dial',b,a:angle(e,b),v:S.extra}; } else return;
+  (m||d).setPointerCapture(e.pointerId); });
+phone.addEventListener('pointermove',e=>{ if(!drag) return;
+  if(drag.k==='map'){ const c=(v,a,b)=>Math.max(a,Math.min(b,v)); S.pan=[c(drag.pan[0]-(e.clientX-drag.x)/drag.s,-1.2,2.2),c(drag.pan[1]-(e.clientY-drag.y)/drag.s,-1.6,1.4)]; paintMap(); }
+  else { const a=angle(e,drag.b); let d=a-drag.a; if(d>Math.PI) d-=2*Math.PI; if(d<-Math.PI) d+=2*Math.PI; drag.a=a; drag.v=Math.max(3,Math.min(60,drag.v+d*30/Math.PI)); setExtra(drag.v); } });
+for(const t of ['pointerup','pointercancel']) phone.addEventListener(t,()=>drag=null);
+
+/* 걷기 화면 갱신 */
+function paintWalk(){ const w=S.walk; if(!w||!$('wg')) return; const o=phone.querySelector('.view .main-orb'),t=turns(w)[0]||{t:'도착',m:0},set=(id,v)=>{ if($(id).textContent!==v) $(id).textContent=v; };
+  o.querySelector('[data-in]').innerHTML=walkIn();
+  const lit=Math.round(72*w.m/w.M); if(o.dataset.lit!=lit){ o.dataset.lit=lit; o.querySelector('[data-ticks]').innerHTML=ticks(150,lit); }
+  set('wm',`걸은 거리 ${Math.round(w.m)}m`); set('wt',`전체 ${w.M}m`); set('wg',guide(t));
+  set('wr',`도착까지 ${Math.max(1,Math.ceil((1-w.m/w.M)*w.min))}분 · ${Math.round(w.M-w.m)}m`);
+  if($('wi').dataset.t!==t.t){ $('wi').dataset.t=t.t; $('wi').innerHTML=ic(turnIcon(t),38,'#3f62a3',1.8); }
+  const tip=canDetour(); if(!!$('tip').firstChild!==tip) $('tip').innerHTML=tip?`<button class="tip glass" ${go('detour')}>${ic('noise',20,'#3f62a3')}<span>조용한 길 발견 · +${S.dest.alt[0]-S.dest.fast[0]}분</span>${ic('right',16,'#566176')}</button>`:''; }
+/* 움직임: 물결은 천천히, 걷기는 약 40초에 도착 */
+let last=0;
+function tick(t){ requestAnimationFrame(tick); const dt=t-last; if(dt<33) return; last=t;
+  if(wide.matches&&(!S.calm||!$('flow').firstChild)&&t-flowT>50){ flowT=t; flow(t); }
+  if(!S.calm) phone.querySelectorAll('[data-wave]').forEach((g,i)=>{ if(g.closest('[inert]')) return; const [R,a,n]=g.dataset.wave.split(',').map(Number); g.innerHTML=wave(R,a*(1+.08*Math.sin(t/1300+i)),.22*Math.sin(t/1700+i*.8),n); });
+  if(cur==='walk'&&S.walk){ const w=S.walk; w.m=Math.min(w.M,w.m+w.M/40*Math.min(dt,100)/1000); if(w.m>=w.M) ACT.arrive(); else paintWalk(); } }
+/* 노트북 배경의 물결 */
+const wide=matchMedia('(min-width:900px)');
+let flowT=0;
+function flow(t){ const L=26; let o=''; for(let i=0;i<L;i++){ const k=i/(L-1),p=[]; for(let x=-840;x<=840;x+=70){ const u=x/800;
+  p.push([x,120+k*230*Math.sin(1.3*u+.6+t/5200)-210*Math.exp(-(((u-.1+.1*Math.sin(t/4300))/.42)**2))*(1-k*.75)+60*Math.sin(3*u+t/3900+k*1.4)]); }
+  o+=`<path d="${smooth(p)}" fill="none" stroke="#5f7fb4" stroke-width="1.2" opacity="${(.12+.26*Math.sin(k*3.14)).toFixed(2)}"/>`; } $('flow').innerHTML=o; }
+/* 노트북 화면 높이에 맞춰 휴대폰 크기 조절 */
+const fit=()=>document.documentElement.style.setProperty('--k',Math.min(1,(innerHeight-40)/844));
+addEventListener('resize',fit); fit();
+$('jump').innerHTML=['home','routes','walk','noise','prefs'].map(k=>[k,NAMES[k]]).map(([k,t])=>`<button ${go(k)}>${t}</button>`).join('');
+if(!history.state) history.replaceState({i:0},'',location.hash||'#home');
+draw(location.hash.slice(1),false); requestAnimationFrame(tick);
+</script>
+</body>
+</html>
